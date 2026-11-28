@@ -1,29 +1,76 @@
-## 🎮 Game Go API
+# GameGo API
 
-## Team
-- Jesus Tortolero (GitHub Management, Validation)
-- Casey Owens (MongoDB, Render)
-- Zach Jones (Endpoints, OAuth)
-- Nnanna Uko (Error Handling, Testing)
+GameGo API is a REST API for an online store that sells video games, consoles, and accessories. It stores and manages items, warehouses, employees, and customers in MongoDB.
 
-## Warehouse API
+## Features
 
-Use Node.js 20.19 or later and set `MONGODB_URI` to your MongoDB connection string in the terminal. Set `MONGODB_DB_NAME` if your database name differs from `GameGo`. Warehouse records are stored in the `warehouse` collection.
+- Manage inventory items
+- Manage warehouses
+- Manage employees
+- Manage customers
+- View API documentation with Swagger
+- Health check at `/`
+
+## Requirements
+
+- Node.js 20.19 or newer
+- MongoDB
+- A MongoDB connection string
+
+## Setup
+
+1. Install dependencies:
 
 ```sh
-npm ci
-npm test
-npm start
+npm install
 ```
 
-Open [warehouses.rest](warehouses.rest) in VS Code with the REST Client extension and send the requests in order. The named POST request supplies the ID for the subsequent requests. Use a development database for these requests.
+The API is available at `http://localhost:3000`. Open `http://localhost:3000/api-docs` to view the Swagger documentation.
 
-| Method and path | Success |
+## API Routes
+
+| Resource | Base path |
 | --- | --- |
-| `GET /warehouses` | `200` with a list |
-| `GET /warehouses/by-id?id=<id>` | `200` with a warehouse |
-| `POST /warehouses` | `201` with the new ID and a `Location` header |
-| `PUT /warehouses/<id>` | `204` with an empty body |
-| `DELETE /warehouses/<id>` | `200` with a confirmation |
+| Items | `/items` |
+| Warehouses | `/warehouses` |
+| Employees | `/employees` |
+| Customers | `/customers` |
 
-POST and PUT require a nonempty `name` and `address` and an `employees` array. Use 24-character hexadecimal employee IDs or an empty array. Invalid data and IDs return `400`. A valid ID with no matching warehouse returns `404`. Unexpected database errors return `500`.
+Each resource supports `GET`, `POST`, `PUT`, and `DELETE` operations where implemented. Use the Swagger page for request bodies and route details.
+
+Common examples:
+
+- `GET /` - Check whether the API is running
+- `GET /items` - Get all items
+- `GET /warehouses` - Get all warehouses
+- `GET /employees` - Get all employees
+- `GET /customers` - Get all customers
+
+Most single-record routes use a MongoDB 24-character hexadecimal ID.
+
+## Testing
+
+Run the test suite with:
+
+```sh
+npm test
+```
+
+The tests cover the customer, employee, item, and warehouse resources.
+
+## REST Client Examples
+
+The project includes example requests in:
+
+- `items.rest`
+- `warehouses.rest`
+
+Open these files in VS Code with the REST Client extension. Replace `baseUrl` if the API is running on a different port or host. Use a development database because create, update, and delete requests change stored data.
+
+
+## Team
+
+- Jesus Tortolero - GitHub management and validation
+- Casey Owens - MongoDB and Render
+- Zach Jones - Endpoints and OAuth
+- Nnanna Uko - Error handling and testing
