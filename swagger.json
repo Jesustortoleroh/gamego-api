@@ -28,18 +28,12 @@
       "description": "Log in with GitHub (planned, not built yet)"
     }
   ],
-  "consumes": [
-    "application/json"
-  ],
-  "produces": [
-    "application/json"
-  ],
+  "consumes": ["application/json"],
+  "produces": ["application/json"],
   "paths": {
     "/warehouses/": {
       "get": {
-        "tags": [
-          "Warehouses"
-        ],
+        "tags": ["Warehouses"],
         "summary": "Get all warehouses",
         "description": "",
         "responses": {
@@ -49,9 +43,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Warehouses"
-        ],
+        "tags": ["Warehouses"],
         "summary": "Create a warehouse",
         "description": "",
         "parameters": [
@@ -73,9 +65,7 @@
     },
     "/warehouses/by-id": {
       "get": {
-        "tags": [
-          "Warehouses"
-        ],
+        "tags": ["Warehouses"],
         "summary": "Get a warehouse by id",
         "description": "",
         "parameters": [
@@ -97,9 +87,7 @@
     },
     "/warehouses/{id}": {
       "put": {
-        "tags": [
-          "Warehouses"
-        ],
+        "tags": ["Warehouses"],
         "summary": "Update a warehouse",
         "description": "",
         "parameters": [
@@ -131,9 +119,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Warehouses"
-        ],
+        "tags": ["Warehouses"],
         "summary": "Delete a warehouse",
         "description": "",
         "parameters": [
@@ -156,9 +142,7 @@
     },
     "/items/": {
       "get": {
-        "tags": [
-          "Items"
-        ],
+        "tags": ["Items"],
         "summary": "Get all items",
         "description": "",
         "responses": {
@@ -168,9 +152,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Items"
-        ],
+        "tags": ["Items"],
         "summary": "Create an item",
         "description": "",
         "parameters": [
@@ -192,9 +174,7 @@
     },
     "/items/by-id": {
       "get": {
-        "tags": [
-          "Items"
-        ],
+        "tags": ["Items"],
         "summary": "Get an item by id",
         "description": "",
         "parameters": [
@@ -216,9 +196,7 @@
     },
     "/items/{id}": {
       "put": {
-        "tags": [
-          "Items"
-        ],
+        "tags": ["Items"],
         "summary": "Update an item",
         "description": "",
         "parameters": [
@@ -250,9 +228,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Items"
-        ],
+        "tags": ["Items"],
         "summary": "Delete an item",
         "description": "",
         "parameters": [
@@ -275,9 +251,7 @@
     },
     "/employees/": {
       "get": {
-        "tags": [
-          "Employees"
-        ],
+        "tags": ["Employees"],
         "summary": "Get all employees",
         "description": "",
         "responses": {
@@ -287,9 +261,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Employees"
-        ],
+        "tags": ["Employees"],
         "summary": "Create an employee",
         "description": "",
         "parameters": [
@@ -311,9 +283,7 @@
     },
     "/employees/{id}": {
       "get": {
-        "tags": [
-          "Employees"
-        ],
+        "tags": ["Employees"],
         "summary": "Get an employee by id",
         "description": "",
         "parameters": [
@@ -331,9 +301,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Employees"
-        ],
+        "tags": ["Employees"],
         "summary": "Update an employee",
         "description": "",
         "parameters": [
@@ -359,9 +327,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Employees"
-        ],
+        "tags": ["Employees"],
         "summary": "Delete an employee",
         "description": "",
         "parameters": [
@@ -381,9 +347,7 @@
     },
     "/customers/": {
       "get": {
-        "tags": [
-          "Customers"
-        ],
+        "tags": ["Customers"],
         "description": "",
         "responses": {
           "200": {
@@ -392,9 +356,7 @@
         }
       },
       "post": {
-        "tags": [
-          "Customers"
-        ],
+        "tags": ["Customers"],
         "description": "",
         "parameters": [
           {
@@ -456,9 +418,7 @@
     },
     "/customers/{id}": {
       "get": {
-        "tags": [
-          "Customers"
-        ],
+        "tags": ["Customers"],
         "description": "",
         "parameters": [
           {
@@ -475,9 +435,7 @@
         }
       },
       "put": {
-        "tags": [
-          "Customers"
-        ],
+        "tags": ["Customers"],
         "description": "",
         "parameters": [
           {
@@ -543,9 +501,7 @@
         }
       },
       "delete": {
-        "tags": [
-          "Customers"
-        ],
+        "tags": ["Customers"],
         "description": "",
         "parameters": [
           {
@@ -564,9 +520,7 @@
     },
     "/github": {
       "get": {
-        "tags": [
-          "OAuth"
-        ],
+        "tags": ["OAuth"],
         "summary": "Log in with GitHub",
         "description": "",
         "responses": {
@@ -578,9 +532,7 @@
     },
     "/github/callback": {
       "get": {
-        "tags": [
-          "OAuth"
-        ],
+        "tags": ["OAuth"],
         "summary": "GitHub login callback",
         "description": "",
         "responses": {
@@ -592,9 +544,7 @@
     },
     "/auth/me": {
       "get": {
-        "tags": [
-          "OAuth"
-        ],
+        "tags": ["OAuth"],
         "summary": "Get the logged-in user",
         "description": "",
         "responses": {
@@ -606,9 +556,7 @@
     },
     "/auth/logout": {
       "post": {
-        "tags": [
-          "OAuth"
-        ],
+        "tags": ["OAuth"],
         "summary": "Log out",
         "description": "",
         "responses": {
@@ -622,11 +570,7 @@
   "definitions": {
     "Item": {
       "type": "object",
-      "required": [
-        "name",
-        "price",
-        "inStock"
-      ],
+      "required": ["name", "price", "inStock"],
       "properties": {
         "_id": {
           "type": "string",
@@ -650,11 +594,7 @@
     },
     "Warehouse": {
       "type": "object",
-      "required": [
-        "name",
-        "address",
-        "employees"
-      ],
+      "required": ["name", "address", "employees"],
       "properties": {
         "_id": {
           "type": "string",
@@ -675,9 +615,7 @@
           "items": {
             "type": "string"
           },
-          "example": [
-            "6af5eb6a63f99c7e6388b832"
-          ]
+          "example": ["6af5eb6a63f99c7e6388b832"]
         }
       }
     },
@@ -700,10 +638,7 @@
         },
         "job_title": {
           "type": "string",
-          "enum": [
-            "Warehouse Worker",
-            "Warehouse Manager"
-          ],
+          "enum": ["Warehouse Worker", "Warehouse Manager"],
           "example": "Warehouse Worker"
         },
         "first_name": {
@@ -726,10 +661,7 @@
         },
         "wage_type": {
           "type": "string",
-          "enum": [
-            "Hourly",
-            "Salary"
-          ],
+          "enum": ["Hourly", "Salary"],
           "example": "Hourly"
         },
         "active": {
@@ -788,10 +720,7 @@
           "items": {
             "type": "string"
           },
-          "example": [
-            "6af5eaea63f99c7e6388b82c",
-            "6af5eaea63f99c7e6388b82d"
-          ]
+          "example": ["6af5eaea63f99c7e6388b82c", "6af5eaea63f99c7e6388b82d"]
         }
       }
     }
