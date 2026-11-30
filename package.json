@@ -10,6 +10,9 @@
     "test": "node --test --experimental-test-coverage --test-reporter=spec",
     "test:watch": "node --test --watch --test-reporter=spec",
     "test:ci": "node --test --test-reporter=spec",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
     "swagger": "node swagger.js"
   },
   "dependencies": {
@@ -20,6 +23,11 @@
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.14.0",
+    "prettier": "3.10.1",
     "swagger-autogen": "^2.23.7"
   },
   "engines": {

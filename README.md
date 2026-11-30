@@ -29,12 +29,12 @@ The API is available at `http://localhost:3000`. Open `http://localhost:3000/api
 
 ## API Routes
 
-| Resource | Base path |
-| --- | --- |
-| Items | `/items` |
+| Resource   | Base path     |
+| ---------- | ------------- |
+| Items      | `/items`      |
 | Warehouses | `/warehouses` |
-| Employees | `/employees` |
-| Customers | `/customers` |
+| Employees  | `/employees`  |
+| Customers  | `/customers`  |
 
 Each resource supports `GET`, `POST`, `PUT`, and `DELETE` operations where implemented. Use the Swagger page for request bodies and route details.
 
@@ -66,7 +66,6 @@ The project includes example requests in:
 - `warehouses.rest`
 
 Open these files in VS Code with the REST Client extension. Replace `baseUrl` if the API is running on a different port or host. Use a development database because create, update, and delete requests change stored data.
-
 
 ## Team
 

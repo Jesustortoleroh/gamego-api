@@ -1,6 +1,7 @@
-import { ObjectId } from 'mongodb';
+import { ObjectId } from "mongodb";
 
-const notFound = (res, id) => res.status(404).json({ message: `No employee found with id ${id}` });
+const notFound = (res, id) =>
+  res.status(404).json({ message: `No employee found with id ${id}` });
 
 const employeeFromBody = (body) => ({
   job_title: body.job_title,
@@ -22,7 +23,9 @@ export const getSingle = async (req, res) => {
   // #swagger.summary = 'Get an employee by id'
   const { id } = req.params;
 
-  const employee = await req.app.locals.employees.findOne({ _id: new ObjectId(id) });
+  const employee = await req.app.locals.employees.findOne({
+    _id: new ObjectId(id),
+  });
   if (!employee) return notFound(res, id);
 
   res.status(200).json(employee);
@@ -31,7 +34,9 @@ export const getSingle = async (req, res) => {
 export const createEmployee = async (req, res) => {
   // #swagger.summary = 'Create an employee'
   // #swagger.parameters['body'] = { in: 'body', required: true, schema: { $ref: '#/definitions/Employee' } }
-  const result = await req.app.locals.employees.insertOne(employeeFromBody(req.body));
+  const result = await req.app.locals.employees.insertOne(
+    employeeFromBody(req.body),
+  );
 
   res
     .status(201)
@@ -46,7 +51,7 @@ export const updateEmployee = async (req, res) => {
 
   const result = await req.app.locals.employees.replaceOne(
     { _id: new ObjectId(id) },
-    employeeFromBody(req.body)
+    employeeFromBody(req.body),
   );
   if (result.matchedCount === 0) return notFound(res, id);
 
@@ -57,7 +62,9 @@ export const deleteEmployee = async (req, res) => {
   // #swagger.summary = 'Delete an employee'
   const { id } = req.params;
 
-  const employee = await req.app.locals.employees.findOneAndDelete({ _id: new ObjectId(id) });
+  const employee = await req.app.locals.employees.findOneAndDelete({
+    _id: new ObjectId(id),
+  });
   if (!employee) return notFound(res, id);
 
   res.status(200).json(employee);

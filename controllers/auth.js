@@ -1,5 +1,9 @@
 const notBuilt = (req, res) =>
-  res.status(501).json({ message: `${req.method} ${req.originalUrl} is planned but not built yet.` });
+  res
+    .status(501)
+    .json({
+      message: `${req.method} ${req.originalUrl} is planned but not built yet.`,
+    });
 
 export const login = (req, res) => {
   // #swagger.summary = 'Log in with GitHub'
