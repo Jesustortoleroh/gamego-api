@@ -177,4 +177,83 @@ describe("Customer API", () => {
       error: "Invalid customer request",
     });
   });
+
+  test("returns field errors for invalid emails, phone numbers and carts", async (t) => {
+    const request = await startApp(t);
+    const cases = [
+      [{ email: "ada@example" }, { email: "Provide a valid email address" }],
+      [
+        { email: "ada example.com" },
+        { email: "Provide a valid email address" },
+      ],
+      [
+        { phone_number: "abc" },
+        { phone_number: "Provide a phone number with 7 to 15 digits" },
+      ],
+      [
+        { phone_number: "555-01" },
+        { phone_number: "Provide a phone number with 7 to 15 digits" },
+      ],
+      [
+        { shopping_cart: [1, {}, "zz"] },
+        { shopping_cart: "Provide an array of item IDs" },
+      ],
+      [
+        { shopping_cart: new ObjectId().toHexString() },
+        { shopping_cart: "Provide an array of item IDs" },
+      ],
+    ];
+
+    for (const [change, fields] of cases) {
+      for (const [url, method] of [
+        [path, "POST"],
+        [`${path}/${new ObjectId()}`, "PUT"],
+      ]) {
+        const response = await request(
+          url,
+          json(method, { ...customer, ...change }),
+        );
+        assert.equal(
+          response.status,
+          400,
+          `${method} ${JSON.stringify(change)}`,
+        );
+        assert.deepEqual(await response.json(), {
+          error: "Invalid customer data",
+          fields,
+        });
+      }
+    }
+    assert.deepEqual(await (await request(path)).json(), []);
+  });
+
+  test("trims customer text and accepts common phone formats and item IDs", async (t) => {
+    const request = await startApp(t);
+    const cart = [new ObjectId().toHexString()];
+
+    for (const phone_number of [
+      "(123) 456-7890",
+      "+1 208.555.0100",
+      "555-0100",
+    ]) {
+      const created = await request(
+        path,
+        json("POST", {
+          ...customer,
+          first_name: "  Ada ",
+          email: " ada@example.com ",
+          phone_number,
+          shopping_cart: cart,
+        }),
+      );
+      assert.equal(created.status, 201, phone_number);
+      const { id } = await created.json();
+
+      const saved = await (await request(`${path}/${id}`)).json();
+      assert.equal(saved.first_name, "Ada");
+      assert.equal(saved.email, "ada@example.com");
+      assert.equal(saved.phone_number, phone_number);
+      assert.deepEqual(saved.shopping_cart, cart);
+    }
+  });
 });

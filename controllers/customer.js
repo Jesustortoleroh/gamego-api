@@ -10,6 +10,32 @@ const CUSTOMER_FIELDS = [
   "shopping_cart",
 ];
 
+const ID_PATTERN = /^[a-f\d]{24}$/i;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isPhoneNumber(value) {
+  const digits = value.replace(/\D/g, "").length;
+  return /^\+?[\d\s().-]+$/.test(value) && digits >= 7 && digits <= 15;
+}
+
+function fieldError(field, value) {
+  if (field === "shopping_cart") {
+    const valid =
+      Array.isArray(value) &&
+      value.every((id) => typeof id === "string" && ID_PATTERN.test(id));
+    return valid ? undefined : "Provide an array of item IDs";
+  }
+  if (typeof value !== "string" || !value.trim()) {
+    return "Provide a non-empty string";
+  }
+  if (field === "email" && !EMAIL_PATTERN.test(value.trim())) {
+    return "Provide a valid email address";
+  }
+  if (field === "phone_number" && !isPhoneNumber(value.trim())) {
+    return "Provide a phone number with 7 to 15 digits";
+  }
+}
+
 function customerFields(body, { required = false } = {}) {
   const fields = {};
   const customer = {};
@@ -20,18 +46,11 @@ function customerFields(body, { required = false } = {}) {
     const value = input[field];
     if (value === undefined && !required) continue;
 
-    const valid =
-      field === "shopping_cart"
-        ? Array.isArray(value)
-        : typeof value === "string" && value.trim().length > 0;
-
-    if (!valid) {
-      fields[field] =
-        field === "shopping_cart"
-          ? "Provide an array"
-          : "Provide a non-empty string";
+    const error = fieldError(field, value);
+    if (error) {
+      fields[field] = error;
     } else {
-      customer[field] = value;
+      customer[field] = typeof value === "string" ? value.trim() : value;
     }
   }
 
@@ -39,7 +58,7 @@ function customerFields(body, { required = false } = {}) {
 }
 
 export function validateCustomerId(req, res, next, id) {
-  if (typeof id !== "string" || !/^[a-f\d]{24}$/i.test(id)) {
+  if (typeof id !== "string" || !ID_PATTERN.test(id)) {
     return res.status(400).json({ error: "A valid customer ID is required" });
   }
 
