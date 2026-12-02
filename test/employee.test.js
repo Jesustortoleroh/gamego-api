@@ -111,16 +111,17 @@ describe("Employee API", () => {
     assert.equal((await request(`${path}/${id}`)).status, 404);
   });
 
-  test("saves only the employee fields, with warehouse_assigned as an ObjectId", async (t) => {
+  test("saves only the employee fields, trimmed, with warehouse_assigned as an ObjectId", async (t) => {
     const employees = testCollection();
     const request = await startApp(t, employees);
     const created = await request(
       path,
-      json("POST", { ...employee, bonus: 5 }),
+      json("POST", { ...employee, first_name: "  Ada ", bonus: 5 }),
     );
     const { id } = await created.json();
 
     const saved = await employees.findOne({ _id: new ObjectId(id) });
+    assert.equal(saved.first_name, "Ada");
     assert.ok(saved.warehouse_assigned instanceof ObjectId);
     assert.deepEqual(Object.keys(saved), ["_id", ...Object.keys(employee)]);
   });
@@ -132,14 +133,124 @@ describe("Employee API", () => {
       [`${path}/${"z".repeat(24)}`],
       [`${path}/abc`, json("PUT", employee)],
       [`${path}/abc`, { method: "DELETE" }],
-      [path, json("POST", { ...employee, warehouse_assigned: "abc" })],
-      [path, json("POST", { ...employee, warehouse_assigned: undefined })],
     ];
 
     for (const [url, options] of cases) {
       const response = await request(url, options);
       assert.equal(response.status, 400, `${options?.method ?? "GET"} ${url}`);
       assert.deepEqual(await response.json(), invalidId);
+    }
+  });
+
+  test("returns 400 with the field errors for invalid employee data", async (t) => {
+    const request = await startApp(t);
+    const cases = [
+      [
+        { ...employee, job_title: "CEO" },
+        {
+          job_title: "job_title must be Warehouse Worker or Warehouse Manager",
+        },
+      ],
+      [
+        { ...employee, first_name: "  " },
+        { first_name: "first_name must be a non-empty string" },
+      ],
+      [
+        { ...employee, last_name: 7 },
+        { last_name: "last_name must be a non-empty string" },
+      ],
+      [
+        { ...employee, warehouse_assigned: "abc" },
+        {
+          warehouse_assigned:
+            "warehouse_assigned must be a 24 character hex string",
+        },
+      ],
+      [
+        { ...employee, wage: "18.5" },
+        { wage: "wage must be a number greater than 0" },
+      ],
+      [
+        { ...employee, wage: 0 },
+        { wage: "wage must be a number greater than 0" },
+      ],
+      [
+        { ...employee, wage_type: "hourly" },
+        { wage_type: "wage_type must be Hourly or Salary" },
+      ],
+      [
+        { ...employee, active: "yes" },
+        { active: "active must be true or false" },
+      ],
+      [
+        { ...employee, last_name: null, warehouse_assigned: undefined },
+        {
+          last_name: "last_name is required",
+          warehouse_assigned: "warehouse_assigned is required",
+        },
+      ],
+      [
+        { first_name: "Ada" },
+        {
+          job_title: "job_title is required",
+          last_name: "last_name is required",
+          warehouse_assigned: "warehouse_assigned is required",
+          wage: "wage is required",
+          wage_type: "wage_type is required",
+          active: "active is required",
+        },
+      ],
+    ];
+
+    for (const [body, errors] of cases) {
+      for (const [url, method] of [
+        [path, "POST"],
+        [`${path}/${new ObjectId()}`, "PUT"],
+      ]) {
+        const response = await request(url, json(method, body));
+        assert.equal(response.status, 400, `${method} ${JSON.stringify(body)}`);
+        assert.deepEqual(await response.json(), {
+          message: "The employee has missing or invalid fields.",
+          errors,
+        });
+      }
+    }
+
+    const infinite = await request(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(employee).replace('"wage":18.5', '"wage":1e999'),
+    });
+    assert.equal(infinite.status, 400);
+    assert.deepEqual((await infinite.json()).errors, {
+      wage: "wage must be a number greater than 0",
+    });
+    assert.deepEqual(await (await request(path)).json(), []);
+  });
+
+  test("returns 400 when the body is missing or not a JSON object", async (t) => {
+    const request = await startApp(t);
+    const cases = [
+      [path, { method: "POST" }],
+      [
+        path,
+        {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: "Ada Obi",
+        },
+      ],
+      [path, json("POST", [employee])],
+      [`${path}/${new ObjectId()}`, { method: "PUT" }],
+    ];
+
+    for (const [url, options] of cases) {
+      const response = await request(url, options);
+      assert.equal(response.status, 400, `${options.method} ${url}`);
+      assert.deepEqual(await response.json(), {
+        message:
+          "The employee must be sent as a JSON object with the header Content-Type: application/json.",
+      });
     }
   });
 

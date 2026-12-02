@@ -3,16 +3,6 @@ import { ObjectId } from "mongodb";
 const notFound = (res, id) =>
   res.status(404).json({ message: `No employee found with id ${id}` });
 
-const employeeFromBody = (body) => ({
-  job_title: body.job_title,
-  first_name: body.first_name,
-  last_name: body.last_name,
-  warehouse_assigned: ObjectId.createFromHexString(body.warehouse_assigned),
-  wage: body.wage,
-  wage_type: body.wage_type,
-  active: body.active,
-});
-
 export const getAll = async (req, res) => {
   // #swagger.summary = 'Get all employees'
   const employees = await req.app.locals.employees.find().toArray();
@@ -34,9 +24,7 @@ export const getSingle = async (req, res) => {
 export const createEmployee = async (req, res) => {
   // #swagger.summary = 'Create an employee'
   // #swagger.parameters['body'] = { in: 'body', required: true, schema: { $ref: '#/definitions/Employee' } }
-  const result = await req.app.locals.employees.insertOne(
-    employeeFromBody(req.body),
-  );
+  const result = await req.app.locals.employees.insertOne(req.body);
 
   res
     .status(201)
@@ -51,7 +39,7 @@ export const updateEmployee = async (req, res) => {
 
   const result = await req.app.locals.employees.replaceOne(
     { _id: new ObjectId(id) },
-    employeeFromBody(req.body),
+    req.body,
   );
   if (result.matchedCount === 0) return notFound(res, id);
 
