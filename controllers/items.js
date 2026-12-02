@@ -114,7 +114,7 @@ export function validateItem(req, res, next) {
   }
 
   // Validate price
-  if (typeof price !== "number" || price <= 0) {
+  if (!Number.isFinite(price) || price <= 0) {
     {
       fields.price = "Price must be a number greater than 0";
     }
@@ -123,7 +123,7 @@ export function validateItem(req, res, next) {
   // Validate inStock
   if (!Number.isInteger(inStock) || inStock < 0) {
     {
-      fields.inStock = "InStock must be a positive integer";
+      fields.inStock = "InStock must be 0 or a positive integer";
     }
   }
 

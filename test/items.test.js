@@ -262,7 +262,7 @@ describe("Item API", () => {
     );
     assert.equal(res.status, 400);
     assert.deepEqual((await res.json()).fields, {
-      inStock: "InStock must be a positive integer",
+      inStock: "InStock must be 0 or a positive integer",
     });
 
     // 6. inStock is negative (fails < 0) AND name/price are valid
@@ -272,7 +272,23 @@ describe("Item API", () => {
     );
     assert.equal(res.status, 400);
     assert.deepEqual((await res.json()).fields, {
-      inStock: "InStock must be a positive integer",
+      inStock: "InStock must be 0 or a positive integer",
     });
+  });
+
+  test("returns 400 for a price too large to store and accepts 0 in stock", async (t) => {
+    const request = await startApp(t);
+    const huge = await request(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: '{"name":"Zelda","price":1e999,"inStock":4}',
+    });
+    assert.equal(huge.status, 400);
+    assert.deepEqual((await huge.json()).fields, {
+      price: "Price must be a number greater than 0",
+    });
+
+    const soldOut = await request(path, json("POST", { ...item, inStock: 0 }));
+    assert.equal(soldOut.status, 201);
   });
 });

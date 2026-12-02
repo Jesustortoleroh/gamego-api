@@ -1,6 +1,7 @@
 import express from "express";
 
 import * as controller from "../controllers/employee.js";
+import * as validate from "../middleware/validate.js";
 
 const DATABASE_DOWN = new Set([
   "MongoNetworkError",
@@ -15,10 +16,10 @@ const router = express.Router();
 router.use(express.json());
 
 router.get("/", controller.getAll);
-router.get("/:id", controller.getSingle);
-router.post("/", controller.createEmployee);
-router.put("/:id", controller.updateEmployee);
-router.delete("/:id", controller.deleteEmployee);
+router.get("/:id", validate.id, controller.getSingle);
+router.post("/", validate.employee, controller.createEmployee);
+router.put("/:id", validate.id, validate.employee, controller.updateEmployee);
+router.delete("/:id", validate.id, controller.deleteEmployee);
 
 router.use((req, res) => {
   res.status(404).json({
