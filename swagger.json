@@ -25,9 +25,17 @@
     },
     {
       "name": "OAuth",
-      "description": "Log in with GitHub (planned, not built yet)"
+      "description": "[Sign in with GitHub](/github) in this browser. Swagger uses your browser session when you return."
     }
   ],
+  "securityDefinitions": {
+    "csrfToken": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-CSRF-Token",
+      "description": "Use csrfToken from GET /auth/me before calling POST /auth/logout."
+    }
+  },
   "consumes": ["application/json"],
   "produces": ["application/json"],
   "paths": {
@@ -541,54 +549,162 @@
     },
     "/github": {
       "get": {
-        "tags": ["OAuth"],
-        "summary": "Log in with GitHub",
-        "description": "",
+        "tags": [
+          "OAuth"
+        ],
+        "summary": "Sign in with GitHub",
+        "description": "Open /github directly in the browser. After signing in, GitHub returns to the callback and the API redirects to Swagger.",
         "responses": {
-          "default": {
-            "description": ""
+          "302": {
+            "description": "Redirect to GitHub"
+          },
+          "500": {
+            "description": "Sign-in could not be started"
+          },
+          "503": {
+            "description": "GitHub OAuth is not configured"
           }
         }
       }
     },
     "/github/callback": {
       "get": {
-        "tags": ["OAuth"],
+        "tags": [
+          "OAuth"
+        ],
         "summary": "GitHub login callback",
-        "description": "",
+        "description": "GitHub invokes this route after authorization. On success the server creates a session and redirects to /api-docs/.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "type": "string",
+            "description": "GitHub authorization code on success"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "type": "string",
+            "required": true,
+            "description": "State from the sign-in request"
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "type": "string",
+            "description": "GitHub error on cancellation or denial"
+          }
+        ],
         "responses": {
-          "default": {
-            "description": ""
+          "302": {
+            "description": "Signed in and redirected to Swagger"
+          },
+          "400": {
+            "description": "Invalid or expired OAuth state or missing code"
+          },
+          "401": {
+            "description": "GitHub sign-in was cancelled or rejected"
+          },
+          "500": {
+            "description": "Session could not be created"
+          },
+          "502": {
+            "description": "GitHub token exchange or profile request failed"
+          },
+          "503": {
+            "description": "GitHub OAuth is not configured"
           }
         }
       }
     },
     "/auth/me": {
       "get": {
-        "tags": ["OAuth"],
-        "summary": "Get the logged-in user",
-        "description": "",
+        "tags": [
+          "OAuth"
+        ],
+        "summary": "Get the signed-in GitHub user",
+        "description": "Sign in through /github in this browser. Copy csrfToken into Swagger Authorize before calling POST /auth/logout.",
         "responses": {
-          "default": {
-            "description": ""
+          "200": {
+            "description": "Public GitHub profile and CSRF token",
+            "schema": {
+              "$ref": "#/definitions/AuthSession"
+            }
+          },
+          "401": {
+            "description": "A signed-in session is required"
+          },
+          "500": {
+            "description": "Session could not be read"
           }
         }
       }
     },
     "/auth/logout": {
       "post": {
-        "tags": ["OAuth"],
-        "summary": "Log out",
-        "description": "",
+        "tags": [
+          "OAuth"
+        ],
+        "summary": "Sign out",
+        "description": "Requires the session cookie and X-CSRF-Token from GET /auth/me.",
         "responses": {
-          "default": {
-            "description": ""
+          "204": {
+            "description": "Session deleted and cookie cleared"
+          },
+          "401": {
+            "description": "A signed-in session is required"
+          },
+          "403": {
+            "description": "Missing or invalid CSRF token"
+          },
+          "500": {
+            "description": "Session could not be deleted"
           }
-        }
+        },
+        "security": [
+          {
+            "csrfToken": []
+          }
+        ]
       }
     }
   },
   "definitions": {
+    "AuthSession": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "example": "12345"
+            },
+            "username": {
+              "type": "string",
+              "example": "gamego-user"
+            },
+            "displayName": {
+              "type": "string",
+              "example": "GameGo User"
+            },
+            "email": {
+              "type": "string",
+              "format": "email",
+              "x-nullable": true
+            },
+            "avatarUrl": {
+              "type": "string",
+              "format": "uri",
+              "x-nullable": true
+            }
+          }
+        },
+        "csrfToken": {
+          "type": "string"
+        }
+      }
+    },
     "Item": {
       "type": "object",
       "required": ["name", "price", "inStock"],

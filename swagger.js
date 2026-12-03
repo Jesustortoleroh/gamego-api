@@ -23,10 +23,36 @@ const doc = {
     { name: "Customers", description: "The people who purchase the products" },
     {
       name: "OAuth",
-      description: "Log in with GitHub (planned, not built yet)",
+      description:
+        "[Sign in with GitHub](/github) in this browser. Swagger uses your browser session when you return.",
     },
   ],
+  securityDefinitions: {
+    csrfToken: {
+      type: "apiKey",
+      in: "header",
+      name: "X-CSRF-Token",
+      description:
+        "Use csrfToken from GET /auth/me before calling POST /auth/logout.",
+    },
+  },
   "@definitions": {
+    AuthSession: {
+      type: "object",
+      properties: {
+        user: {
+          type: "object",
+          properties: {
+            id: { type: "string", example: "12345" },
+            username: { type: "string", example: "gamego-user" },
+            displayName: { type: "string", example: "GameGo User" },
+            email: { type: "string", format: "email", "x-nullable": true },
+            avatarUrl: { type: "string", format: "uri", "x-nullable": true },
+          },
+        },
+        csrfToken: { type: "string" },
+      },
+    },
     Item: {
       type: "object",
       required: ["name", "price", "inStock"],

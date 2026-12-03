@@ -6,12 +6,13 @@ import customerRoutes from "./routes/customer.js";
 import authRoutes from "./routes/auth.js";
 import swaggerRoutes from "./routes/swagger.js";
 
-export function createApp(warehouses, items, employees, customers) {
+export function createApp(warehouses, items, employees, customers, githubAuth) {
   const app = express();
   app.locals.warehouses = warehouses;
   app.locals.items = items;
   app.locals.employees = employees;
   app.locals.customers = customers;
+  app.locals.githubAuth = githubAuth;
 
   app.use("/warehouses", /* #swagger.tags = ['Warehouses'] */ warehouseRoutes);
   app.use("/items", /* #swagger.tags = ['Items'] */ itemRoutes);

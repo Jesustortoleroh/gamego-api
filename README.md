@@ -27,6 +27,32 @@ npm install
 
 The API is available at `http://localhost:3000`. Open `http://localhost:3000/api-docs` to view the Swagger documentation.
 
+## GitHub sign-in in Swagger
+
+1. Register a GitHub **OAuth App**. On Render, use
+   `https://gamego-api.onrender.com/` as the homepage and
+   `https://gamego-api.onrender.com/github/callback` as the redirect URI.
+   For local sign-in, register `http://127.0.0.1:3000/github/callback` and open
+   the API on `127.0.0.1` as well. Use exact redirect matching and leave Device
+   Flow off. The server fetches the profile at sign-in and does not store GitHub
+   tokens or use refresh tokens.
+2. Set `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_CALLBACK_URL`, and
+   `SESSION_SECRET` in the Render service's Environment settings or in a local
+   `.env` using `.env.example`. Generate a separate random session secret
+   per environment. The callback defaults to the Render service URL or the
+   local loopback address with the configured port.
+3. Open `/github` directly in the same browser you use for Swagger. Approve
+   GitHub sign-in and the callback will return you to `/api-docs/`.
+4. Run **GET /auth/me** in Swagger to see your profile. To sign out, copy its
+   `csrfToken` into Swagger's **Authorize** dialog and run **POST /auth/logout**.
+   The browser sends the session cookie automatically.
+
+OAuth uses MongoDB collections `oauth_users` and `oauth_sessions`. The
+database role needs write access and permission to create the TTL index on
+`oauth_sessions.expiresAt`. If OAuth settings are missing, `/github` and
+`/github/callback` return `503`. The existing resource routes retain their
+current access behavior.
+
 ## API Routes
 
 | Resource   | Base path     |

@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { MongoClient } from "mongodb";
 import { createApp } from "./app.js";
+import { setupGithubAuth } from "./auth/github.js";
 
 async function start() {
   const { MONGODB_URI, MONGODB_DB_NAME = "GameGo", PORT = 3000 } = process.env;
@@ -24,12 +25,16 @@ async function start() {
     const customers = db.collection("customers");
 
     // Pass the collections to createApp
-    const server = createApp(warehouses, items, employees, customers).listen(
-      PORT,
-      () => {
-        console.log(`Server running on port ${PORT}`);
-      },
-    );
+    const githubAuth = await setupGithubAuth(db);
+    const server = createApp(
+      warehouses,
+      items,
+      employees,
+      customers,
+      githubAuth,
+    ).listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
 
     server.on("error", async () => {
       console.error("GameGo could not listen on the configured port.");
